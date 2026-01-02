@@ -1,0 +1,139 @@
+# Example queries for MCP Job Server Data Connect
+
+# Create a new user
+mutation CreateUser($id: UUID!, $email: String!, $passwordHash: String, $createdAt: Timestamp!, $updatedAt: Timestamp!) @auth(level: USER) {
+  user_insert(data: {
+    id: $id
+    email: $email
+    passwordHash: $passwordHash
+    createdAt: $createdAt
+    updatedAt: $updatedAt
+  })
+}
+
+# Get user by ID with profile
+query GetUserWithProfile($userId: UUID!) @auth(level: USER) {
+  user(id: $userId) {
+    id
+    email
+    createdAt
+    profile {
+      id
+      status
+      profileData
+      createdAt
+    }
+  }
+}
+
+# Create or update a profile
+mutation UpsertProfile($id: UUID!, $userId: UUID!, $profileData: String!, $status: String!, $createdAt: Timestamp!, $updatedAt: Timestamp!) @auth(level: USER) {
+  profile_insert(data: {
+    id: $id
+    userId: $userId
+    profileData: $profileData
+    status: $status
+    createdAt: $createdAt
+    updatedAt: $updatedAt
+  })
+}
+
+# Create a resume
+mutation CreateResume($id: UUID!, $profileId: UUID!, $fileName: String!, $fileSize: Int, $mimeType: String, $storageKey: String, $resumeData: String, $createdAt: Timestamp!) @auth(level: USER) {
+  resume_insert(data: {
+    id: $id
+    profileId: $profileId
+    fileName: $fileName
+    fileSize: $fileSize
+    mimeType: $mimeType
+    storageKey: $storageKey
+    resumeData: $resumeData
+    createdAt: $createdAt
+  })
+}
+
+# Get resumes for a profile
+query GetResumesByProfile($profileId: UUID!) @auth(level: USER) {
+  resumes(where: {profileId: {eq: $profileId}}) {
+    id
+    fileName
+    fileSize
+    mimeType
+    storageKey
+    createdAt
+    profile {
+      id
+      status
+    }
+  }
+}
+
+# Create an application
+mutation CreateApplication($id: UUID!, $userId: UUID!, $pageUrl: String, $pageTitle: String, $status: String!, $createdAt: Timestamp!, $updatedAt: Timestamp!) @auth(level: USER) {
+  application_insert(data: {
+    id: $id
+    userId: $userId
+    pageUrl: $pageUrl
+    pageTitle: $pageTitle
+    status: $status
+    createdAt: $createdAt
+    updatedAt: $updatedAt
+  })
+}
+
+# Get applications for a user
+query GetUserApplications($userId: UUID!) @auth(level: USER) {
+  applications(where: {userId: {eq: $userId}}) {
+    id
+    pageUrl
+    pageTitle
+    status
+    createdAt
+    updatedAt
+    plan {
+      id
+      planData
+      createdAt
+    }
+  }
+}
+
+# Create an application plan
+mutation CreateApplicationPlan($id: UUID!, $applicationId: UUID!, $planData: String!, $createdAt: Timestamp!, $updatedAt: Timestamp!) @auth(level: USER) {
+  applicationPlan_insert(data: {
+    id: $id
+    applicationId: $applicationId
+    planData: $planData
+    createdAt: $createdAt
+    updatedAt: $updatedAt
+  })
+}
+
+# Create an event
+mutation CreateEvent($id: UUID!, $userId: UUID, $applicationId: UUID, $eventType: String!, $timestamp: Int!, $payload: String, $createdAt: Timestamp!) @auth(level: USER) {
+  event_insert(data: {
+    id: $id
+    userId: $userId
+    applicationId: $applicationId
+    eventType: $eventType
+    timestamp: $timestamp
+    payload: $payload
+    createdAt: $createdAt
+  })
+}
+
+# Get events for an application
+query GetApplicationEvents($applicationId: UUID!) @auth(level: USER) {
+  events(where: {applicationId: {eq: $applicationId}}) {
+    id
+    eventType
+    timestamp
+    payload
+    createdAt
+    user {
+      id
+      email
+    }
+  }
+}
+

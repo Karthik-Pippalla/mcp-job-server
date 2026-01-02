@@ -1,0 +1,241 @@
+# Enums
+enum VisaType {
+  US_CITIZEN
+  GREEN_CARD
+  H1B
+  F1_CPT
+  F1_OPT
+  F1_STEM_OPT
+  L1
+  O1
+  TN
+  OTHER
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+  FREELANCE
+  TEMPORARY
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum RemotePreference {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  NON_BINARY
+  PREFER_NOT_TO_SAY
+}
+
+enum RaceEthnicity {
+  HISPANIC_LATINO
+  WHITE
+  BLACK_AFRICAN_AMERICAN
+  ASIAN
+  NATIVE_AMERICAN
+  PACIFIC_ISLANDER
+  TWO_OR_MORE
+  PREFER_NOT_TO_SAY
+}
+
+enum VeteranStatus {
+  VETERAN
+  NOT_A_VETERAN
+  PREFER_NOT_TO_SAY
+}
+
+enum DisabilityStatus {
+  YES
+  NO
+  PREFER_NOT_TO_SAY
+}
+
+enum CustomFieldType {
+  TEXT
+  BOOLEAN
+  NUMBER
+  DATE
+  SELECT
+}
+
+# Embedded Types
+type Address {
+  street1: String!
+  street2: String
+  city: String!
+  state: String!
+  zipCode: String!
+  country: String!
+}
+
+type Education {
+  institutionName: String!
+  degree: String!
+  fieldOfStudy: String!
+  startDate: Date
+  endDate: Date
+  isCurrentlyStudying: Boolean!
+  gpa: Float
+  gpaScale: Float
+}
+
+type WorkExperience {
+  companyName: String!
+  jobTitle: String!
+  startDate: Date!
+  endDate: Date
+  isCurrentJob: Boolean!
+  location: String
+  employmentType: EmploymentType!
+  responsibilities: String
+}
+
+type Skill {
+  name: String!
+  proficiency: SkillLevel
+}
+
+type Certification {
+  name: String!
+  issuingOrganization: String!
+  issueDate: Date
+  expirationDate: Date
+}
+
+type Reference {
+  name: String!
+  relationship: String
+  email: String
+  phone: String
+}
+
+type CustomField {
+  fieldKey: String!
+  fieldLabel: String!
+  fieldType: CustomFieldType!
+  valueString: String
+  valueBoolean: Boolean
+  valueNumber: Float
+  valueDate: Date
+}
+
+type User @table {
+  id: UUID!
+  email: String!
+  passwordHash: String
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+  jobApplicant: JobApplicant
+}
+
+type JobApplicant @table {
+  # Core Identity
+  id: UUID!
+  userId: UUID!
+  user: User!
+  
+  firstName: String!
+  middleName: String
+  lastName: String!
+  
+  email: String!
+  phone: String!
+  
+  # Address
+  address: Address!
+  
+  # Online Profiles
+  linkedinUrl: String
+  githubUrl: String
+  portfolioUrl: String
+  personalWebsite: String
+  
+  # Documents
+  resumeFileUrl: String
+  coverLetterText: String
+  
+  # Work Authorization (US-specific)
+  authorizedToWorkInUS: Boolean!
+  requiresSponsorship: Boolean!
+  visaType: VisaType
+  visaExpiryDate: Date
+  
+  # Education
+  education: [Education!]!
+  
+  # Work Experience
+  workExperience: [WorkExperience!]!
+  
+  # Skills
+  skills: [Skill!]!
+  
+  # Certifications / Licenses
+  certifications: [Certification!]
+  
+  # References
+  references: [Reference!]
+  
+  # Job Preferences
+  desiredJobTitle: String
+  desiredSalaryMin: Int
+  desiredSalaryMax: Int
+  willingToRelocate: Boolean
+  willingToTravel: Boolean
+  remotePreference: RemotePreference
+  
+  # EEO / Compliance (Optional)
+  gender: Gender
+  raceEthnicity: RaceEthnicity
+  veteranStatus: VeteranStatus
+  disabilityStatus: DisabilityStatus
+  
+  # Legal Declarations
+  previouslyEmployedHere: Boolean
+  hasCriminalRecord: Boolean
+  criminalRecordExplanation: String
+  agreeToTerms: Boolean!
+  electronicSignature: String
+  signatureDate: Date
+  
+  # Dynamic / Unknown Fields
+  customFields: [CustomField!]
+  
+  # Vector Embedding for RAG (stored as JSONB string representation)
+  embedding: String
+  
+  # Metadata
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+}
+
+type Application @table {
+  id: UUID!
+  userId: UUID!
+  user: User!
+  
+  companyName: String!
+  jobTitle: String
+  pageUrl: String
+  status: String!
+  appliedDate: Date
+  responseDate: Date
+  stage: String
+  notes: String
+  
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+}

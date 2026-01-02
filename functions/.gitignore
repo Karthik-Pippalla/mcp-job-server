@@ -1,0 +1,16 @@
+# Firebase Functions
+node_modules/
+.env
+.env.local
+*.log
+.firebase/
+.firebaserc
+
+# Local development
+.DS_Store
+
+# Service account keys (sensitive credentials)
+*-firebase-adminsdk-*.json
+*service-account*.json
+*.json.key
+

@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "chrome-mcp-job": "chrome-mcp-extension",
+    "mcp": "chrome-mcp-extension",
+    "default": "chrome-mcp-extension"
+  },
+  "targets": {},
+  "etags": {}
+}
